@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Record Expense | {{ business.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 23px;
+            overflow-wrap: anywhere;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .page {
+            max-width: 760px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .form-card h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        .description {
+            color: #607d8b;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .field {
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #cbd5df;
+            border-radius: 8px;
+            background: white;
+            color: #263238;
+            font: inherit;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #245d78;
+            outline-offset: 1px;
+            border-color: #245d78;
+        }
+
+        .helptext {
+            display: block;
+            margin-top: 6px;
+            color: #607d8b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .errorlist {
+            color: #b91c1c;
+            font-size: 13px;
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .form-errors {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.primary {
+            background: #245d78;
+            color: white;
+            border: 1px solid #245d78;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #245d78;
+            border: 1px solid #245d78;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 16px;
+            }
+
+            .page {
+                margin: 16px auto;
+                padding: 0 16px;
+            }
+
+            .form-card {
+                padding: 20px 16px;
+            }
+
+            .form-card h2 {
+                font-size: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Financial Management — Expenses</p>
+    </div>
+</header>
+
+<main class="page">
+
+    <div class="form-card">
+
+        <h2>Record Trip Expense</h2>
+
+        <p class="description">
+            Record fuel costs, driver expenses, road fees,
+            maintenance, or other transportation expenses.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+
+            <div class="field">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}*{% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <span class="helptext">
+                    {{ field.help_text }}
+                </span>
+                {% endif %}
+
+                {% if field.errors %}
+                <div role="alert">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="button primary">
+                    Save Expense
+                </button>
+
+                <a href="{% url 'dashboard' %}"
+                   class="button secondary">
+                    Cancel / Back to Dashboard
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

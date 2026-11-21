@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Drivers | {{ business.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #245d78;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #245d78;
+            border: 1px solid #245d78;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e6e9ed;
+        }
+
+        th {
+            background: #e8eef3;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .driver-link {
+            color: #245d78;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .driver-link:hover {
+            text-decoration: underline;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e8eef3;
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .mobile-cards {
+            display: none;
+        }
+
+        .driver-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .driver-card h2 {
+            font-size: 18px;
+            margin: 0 0 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .driver-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .driver-info span {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .driver-info span:first-child {
+            color: #607d8b;
+            font-size: 13px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .card-actions .button {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 8px;
+        }
+
+        .empty-message {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 16px;
+            }
+
+            .container {
+                padding: 16px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .button {
+                display: block;
+                width: 100%;
+            }
+
+            .table-wrap {
+                display: none;
+            }
+
+            .mobile-cards {
+                display: block;
+                width: 100%;
+            }
+
+            .driver-card {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .card-actions .button {
+                font-size: 12px;
+                white-space: normal;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Fleet Management — Drivers</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <nav class="actions" aria-label="Driver navigation">
+        <a href="{% url 'dashboard' %}"
+           class="button secondary">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'add_driver' %}"
+           class="button">
+            + Register Driver
+        </a>
+    </nav>
+
+    <h2>Registered Drivers</h2>
+
+    {% if drivers %}
+
+    <!-- Desktop table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Phone</th>
+                    <th>License Number</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for driver in drivers %}
+                <tr>
+                    <td>
+                        <a class="driver-link"
+                           href="{% url 'driver_detail' driver.id %}">
+                            {{ driver.full_name }}
+                        </a>
+                    </td>
+
+                    <td>{{ driver.phone }}</td>
+                    <td>{{ driver.license_number }}</td>
+
+                    <td>
+                        <span class="status">
+                            {{ driver.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="driver-link"
+                           href="{% url 'edit_driver' driver.id %}">
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="mobile-cards">
+        {% for driver in drivers %}
+        <article class="driver-card">
+
+            <h2>
+                <a class="driver-link"
+                   href="{% url 'driver_detail' driver.id %}">
+                    {{ driver.full_name }}
+                </a>
+            </h2>
+
+            <div class="driver-info">
+                <span>Phone Number</span>
+                <span>{{ driver.phone }}</span>
+            </div>
+
+            <div class="driver-info">
+                <span>License Number</span>
+                <span>{{ driver.license_number }}</span>
+            </div>
+
+            <div class="driver-info">
+                <span>Status</span>
+                <span class="status">
+                    {{ driver.get_status_display }}
+                </span>
+            </div>
+
+            <div class="card-actions">
+                <a class="button"
+                   href="{% url 'driver_detail' driver.id %}">
+                    View Details
+                </a>
+
+                <a class="button secondary"
+                   href="{% url 'edit_driver' driver.id %}">
+                    Edit Driver
+                </a>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-message">
+        No drivers registered yet.
+    </div>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

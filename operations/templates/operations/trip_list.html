@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>My Trips | {{ business.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 23px;
+            overflow-wrap: anywhere;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #245d78;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #245d78;
+            border: 1px solid #245d78;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e6e9ed;
+        }
+
+        th {
+            background: #e8eef3;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #e8eef3;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .mobile-cards {
+            display: none;
+        }
+
+        .trip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .trip-card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .trip-card-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .trip-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .trip-info span {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .trip-info span:first-child {
+            color: #607d8b;
+            font-size: 13px;
+        }
+
+        .route {
+            font-weight: bold;
+            color: #245d78;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 16px;
+            }
+
+            .container {
+                padding: 16px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .button {
+                display: block;
+                width: 100%;
+                padding: 13px 12px;
+            }
+
+            .table-wrap {
+                display: none;
+            }
+
+            .mobile-cards {
+                display: block;
+                width: 100%;
+            }
+
+            .trip-card {
+                width: 100%;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Transportation Trips</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <nav class="actions" aria-label="Trip navigation">
+        <a href="{% url 'dashboard' %}"
+           class="button secondary">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'add_trip' %}"
+           class="button">
+            + Register New Trip
+        </a>
+    </nav>
+
+    <h2>Registered Trips</h2>
+
+    {% if trips %}
+
+    <!-- Desktop table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Truck</th>
+                    <th>Driver</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Price (ETB)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for trip in trips %}
+                <tr>
+                    <td>{{ trip.id }}</td>
+                    <td>{{ trip.truck.plate_number }}</td>
+                    <td>{{ trip.driver.full_name }}</td>
+                    <td>{{ trip.origin }}</td>
+                    <td>{{ trip.destination }}</td>
+                    <td>{{ trip.agreed_price|floatformat:2 }}</td>
+                    <td>
+                        <span class="status">
+                            {{ trip.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="mobile-cards">
+        {% for trip in trips %}
+        <article class="trip-card">
+
+            <div class="trip-card-header">
+                <h2>Trip #{{ trip.id }}</h2>
+
+                <span class="status">
+                    {{ trip.get_status_display }}
+                </span>
+            </div>
+
+            <div class="trip-info">
+                <span>Truck</span>
+                <span>{{ trip.truck.plate_number }}</span>
+            </div>
+
+            <div class="trip-info">
+                <span>Driver</span>
+                <span>{{ trip.driver.full_name }}</span>
+            </div>
+
+            <div class="trip-info">
+                <span>Route</span>
+                <span class="route">
+                    {{ trip.origin }} → {{ trip.destination }}
+                </span>
+            </div>
+
+            <div class="trip-info">
+                <span>Agreed Price</span>
+                <span>
+                    {{ trip.agreed_price|floatformat:2 }} ETB
+                </span>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-message">
+        No trips recorded yet.
+    </div>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

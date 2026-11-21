@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Truck Profitability | {{ business.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 23px;
+            overflow-wrap: anywhere;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #245d78;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .button:hover {
+            background: #173b53;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e6e9ed;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #e8eef3;
+            font-weight: bold;
+        }
+
+        .profit {
+            color: #167a46;
+            font-weight: bold;
+        }
+
+        .loss {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .mobile-cards {
+            display: none;
+        }
+
+        .truck-card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .truck-card h3 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            color: #245d78;
+            overflow-wrap: anywhere;
+        }
+
+        .report-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .report-row .label {
+            color: #607d8b;
+            font-size: 13px;
+        }
+
+        .report-row .value {
+            font-weight: bold;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .profit-section {
+            background: #f4f7fa;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+
+        .profit-section .report-row {
+            border-bottom: none;
+            padding: 4px 0;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        .note {
+            margin-top: 24px;
+            color: #526675;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 16px;
+            }
+
+            .container {
+                padding: 16px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .button {
+                display: block;
+                width: 100%;
+            }
+
+            .section-title {
+                font-size: 19px;
+            }
+
+            .table-wrap {
+                display: none;
+            }
+
+            .mobile-cards {
+                display: block;
+                width: 100%;
+            }
+
+            .truck-card {
+                padding: 16px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Financial Management — Truck Profitability</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <a href="{% url 'dashboard' %}"
+       class="button">
+        Back to Dashboard
+    </a>
+
+    <h2 class="section-title">
+        Truck Profitability Report
+    </h2>
+
+    {% if report %}
+
+    <!-- Desktop financial table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Truck</th>
+                    <th>Trips</th>
+                    <th>Revenue (ETB)</th>
+                    <th>Expenses (ETB)</th>
+                    <th>Commission (ETB)</th>
+                    <th>Payments (ETB)</th>
+                    <th>Outstanding (ETB)</th>
+                    <th>Estimated Profit (ETB)</th>
+                    <th>Overpayment (ETB)</th>
+                    <th>Customer Advances (ETB)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in report %}
+                <tr>
+                    <td>{{ item.truck.plate_number }}</td>
+                    <td>{{ item.trip_count }}</td>
+
+                    <td>
+                        {{ item.revenue|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.expenses|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.commission|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.payments|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.outstanding|floatformat:2 }}
+                    </td>
+
+                    <td class="{% if item.profit < 0 %}loss{% else %}profit{% endif %}">
+                        {{ item.profit|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.overpayment|floatformat:2 }}
+                    </td>
+
+                    <td>
+                        {{ item.customer_advances|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile truck financial cards -->
+    <div class="mobile-cards">
+
+        {% for item in report %}
+
+        <article class="truck-card">
+
+            <h3>
+                Truck {{ item.truck.plate_number }}
+            </h3>
+
+            <div class="report-row">
+                <span class="label">Total Trips</span>
+                <span class="value">
+                    {{ item.trip_count }}
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Revenue</span>
+                <span class="value">
+                    {{ item.revenue|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Expenses</span>
+                <span class="value">
+                    {{ item.expenses|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Broker Commission</span>
+                <span class="value">
+                    {{ item.commission|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Payments Received</span>
+                <span class="value">
+                    {{ item.payments|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Outstanding Balance</span>
+                <span class="value">
+                    {{ item.outstanding|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Overpayment</span>
+                <span class="value">
+                    {{ item.overpayment|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="report-row">
+                <span class="label">Customer Advances</span>
+                <span class="value">
+                    {{ item.customer_advances|floatformat:2 }} ETB
+                </span>
+            </div>
+
+            <div class="profit-section">
+                <div class="report-row">
+                    <span class="label">Estimated Profit</span>
+
+                    <span class="value {% if item.profit < 0 %}loss{% else %}profit{% endif %}">
+                        {{ item.profit|floatformat:2 }} ETB
+                    </span>
+                </div>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-message">
+        No trucks registered yet.
+    </div>
+
+    {% endif %}
+
+    <p class="note">
+        Estimated profit is calculated from completed-trip
+        revenue, recorded expenses, and broker commission.
+        Payments received are tracked separately from revenue.
+        Outstanding balances, overpayments, and customer
+        advances are displayed independently.
+    </p>
+
+</main>
+
+</body>
+</html>

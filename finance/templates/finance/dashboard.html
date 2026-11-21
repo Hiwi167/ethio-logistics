@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>{{ business.name }} | Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 18px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .header p {
+            margin: 6px 0 0;
+            color: #d2e0e9;
+        }
+
+        .logout-button {
+            padding: 10px 16px;
+            background: white;
+            color: #173b53;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .action-button {
+            display: inline-block;
+            padding: 12px 16px;
+            background: #245d78;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .action-button:hover {
+            background: #173b53;
+        }
+
+        .section-title {
+            margin: 28px 0 16px;
+            font-size: 21px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            color: #607d8b;
+            font-weight: normal;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 23px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e6e9ed;
+        }
+
+        th {
+            background: #e8eef3;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .status {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 19px;
+            }
+
+            .container {
+                padding: 14px;
+            }
+
+            .navigation {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .action-button {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+
+            .cards {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .card p {
+                font-size: 17px;
+            }
+
+            .card h3 {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div>
+            <h1>{{ business.name }}</h1>
+            <p>Logistics & Financial Dashboard</p>
+        </div>
+
+        <div>
+            <span>{{ request.user.username }}</span>
+
+            <form method="post"
+                  action="{% url 'logout' %}"
+                  style="display:inline-block; margin-left:10px;">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Log out
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <nav class="navigation" aria-label="Main navigation">
+        <a href="{% url 'truck_list' %}" class="action-button">
+            My Trucks
+        </a>
+
+        <a href="{% url 'driver_list' %}" class="action-button">
+            My Drivers
+        </a>
+
+        <a href="{% url 'trip_list' %}" class="action-button">
+            My Trips
+        </a>
+
+        <a href="{% url 'add_expense' %}" class="action-button">
+            + Record Expense
+        </a>
+
+        <a href="{% url 'add_payment' %}" class="action-button">
+            + Record Payment
+        </a>
+
+        <a href="{% url 'truck_profit_report' %}"
+           class="action-button">
+            Truck Profitability
+        </a>
+
+        <a href="{% url 'monthly_truck_report' %}"
+           class="action-button">
+            Monthly Reports
+        </a>
+    </nav>
+
+    <h2 class="section-title">Financial Overview</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Earned Revenue</h3>
+            <p>{{ total_revenue|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Estimated Profit</h3>
+            <p>{{ estimated_profit|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Payments Received</h3>
+            <p>{{ total_payments|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Net Cash Flow</h3>
+            <p>{{ net_cash_flow|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending Trip Value</h3>
+            <p>{{ pending_revenue|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Customer Advances</h3>
+            <p>{{ customer_advances|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Delivered Trip Outstanding</h3>
+            <p>{{ outstanding_balance|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Delivered Trip Overpayments</h3>
+            <p>{{ overpayment|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p>{{ total_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Broker Commissions</h3>
+            <p>{{ total_commission|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Fuel Expenses</h3>
+            <p>{{ fuel_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Driver Allowances</h3>
+            <p>{{ driver_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Road Fees</h3>
+            <p>{{ road_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Maintenance</h3>
+            <p>{{ maintenance_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Other Expenses</h3>
+            <p>{{ other_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Recent Trips</h2>
+
+    <div class="table-wrap" role="region"
+         aria-label="Recent trips" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Trip ID</th>
+                    <th>Business</th>
+                    <th>Truck</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Price (ETB)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for trip in trips %}
+                <tr>
+                    <td>{{ trip.id }}</td>
+                    <td>{{ trip.business.name }}</td>
+                    <td>{{ trip.truck.plate_number }}</td>
+                    <td>{{ trip.origin }}</td>
+                    <td>{{ trip.destination }}</td>
+                    <td>{{ trip.agreed_price|floatformat:2 }}</td>
+                    <td class="status">
+                        {{ trip.get_status_display }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No trips recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+</body>
+</html>

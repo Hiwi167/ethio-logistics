@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>{{ driver.full_name }} | Driver Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 23px;
+            overflow-wrap: anywhere;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin: 30px 0 18px;
+        }
+
+        .driver-card {
+            background: white;
+            padding: 26px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .driver-card h2 {
+            margin: 0 0 22px;
+            color: #173b53;
+            overflow-wrap: anywhere;
+        }
+
+        .driver-info {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            min-width: 0;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 13px;
+            color: #607d8b;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #245d78;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #245d78;
+            border: 1px solid #245d78;
+        }
+
+        .button:hover {
+            opacity: 0.9;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #607d8b;
+            font-weight: normal;
+            margin: 0 0 14px;
+        }
+
+        .card p {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0;
+            color: #173b53;
+            overflow-wrap: anywhere;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #173b53;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #607d8b;
+            padding: 24px;
+        }
+
+        .mobile-trips {
+            display: none;
+        }
+
+        .trip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .trip-card h3 {
+            margin: 0 0 16px;
+            font-size: 17px;
+            color: #173b53;
+            overflow-wrap: anywhere;
+        }
+
+        .trip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf0f3;
+        }
+
+        .trip-row:last-child {
+            border-bottom: none;
+        }
+
+        .trip-label {
+            color: #607d8b;
+            font-size: 13px;
+            flex: 0 0 38%;
+        }
+
+        .trip-value {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: right;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                padding: 18px 16px;
+            }
+
+            .container {
+                margin: 16px auto;
+                padding: 0 16px;
+            }
+
+            .driver-card {
+                padding: 20px 16px;
+            }
+
+            .driver-info {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .button {
+                width: 100%;
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .card p {
+                font-size: 18px;
+            }
+
+            .section-title {
+                font-size: 19px;
+            }
+
+            .table-wrapper {
+                display: none;
+            }
+
+            .mobile-trips {
+                display: block;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Fleet Management — Driver Details</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- DRIVER INFORMATION -->
+
+    <section class="driver-card">
+
+        <h2>{{ driver.full_name }}</h2>
+
+        <div class="driver-info">
+
+            <div class="info-item">
+                <span class="info-label">Phone Number</span>
+                <span class="info-value">
+                    {{ driver.phone }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">License Number</span>
+                <span class="info-value">
+                    {{ driver.license_number }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Driver Status</span>
+                <span class="info-value">
+                    {{ driver.get_status_display }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <a class="button"
+               href="{% url 'edit_driver' driver.id %}">
+                Edit Driver
+            </a>
+
+            <a class="button secondary"
+               href="{% url 'driver_list' %}">
+                Back to Drivers
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- PERFORMANCE -->
+
+    <h2 class="section-title">Driver Performance</h2>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Total Trips</h3>
+            <p>{{ total_trips }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Completed Trips</h3>
+            <p>{{ completed_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Open Trips</h3>
+            <p>{{ active_count }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Earned Revenue</h3>
+            <p>{{ total_revenue|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Expenses</h3>
+            <p>{{ total_expenses|floatformat:2 }} ETB</p>
+        </div>
+
+        <div class="card">
+            <h3>Estimated Profit</h3>
+            <p>{{ estimated_profit|floatformat:2 }} ETB</p>
+        </div>
+
+    </section>
+
+    <!-- TRANSPORTATION HISTORY -->
+
+    <h2 class="section-title">Transportation History</h2>
+
+    <!-- DESKTOP TABLE -->
+
+    <div class="table-wrapper">
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>Truck</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Cargo</th>
+                    <th>Departure</th>
+                    <th>Delivery</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for trip in trips %}
+
+                <tr>
+                    <td>{{ trip.truck.plate_number }}</td>
+                    <td>{{ trip.origin }}</td>
+                    <td>{{ trip.destination }}</td>
+                    <td>{{ trip.cargo }}</td>
+                    <td>
+                        {{ trip.departure_date|default:"-" }}
+                    </td>
+                    <td>
+                        {{ trip.delivery_date|default:"-" }}
+                    </td>
+                    <td>{{ trip.get_status_display }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No trips assigned to this driver yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- MOBILE TRIP CARDS -->
+
+    <div class="mobile-trips">
+
+        {% for trip in trips %}
+
+        <article class="trip-card">
+
+            <h3>
+                Truck: {{ trip.truck.plate_number }}
+            </h3>
+
+            <div class="trip-row">
+                <span class="trip-label">Origin</span>
+                <span class="trip-value">
+                    {{ trip.origin }}
+                </span>
+            </div>
+
+            <div class="trip-row">
+                <span class="trip-label">Destination</span>
+                <span class="trip-value">
+                    {{ trip.destination }}
+                </span>
+            </div>
+
+            <div class="trip-row">
+                <span class="trip-label">Cargo</span>
+                <span class="trip-value">
+                    {{ trip.cargo }}
+                </span>
+            </div>
+
+            <div class="trip-row">
+                <span class="trip-label">Departure</span>
+                <span class="trip-value">
+                    {{ trip.departure_date|default:"-" }}
+                </span>
+            </div>
+
+            <div class="trip-row">
+                <span class="trip-label">Delivery</span>
+                <span class="trip-value">
+                    {{ trip.delivery_date|default:"-" }}
+                </span>
+            </div>
+
+            <div class="trip-row">
+                <span class="trip-label">Status</span>
+                <span class="trip-value">
+                    {{ trip.get_status_display }}
+                </span>
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="trip-card empty-message">
+            No trips assigned to this driver yet.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+</body>
+</html>

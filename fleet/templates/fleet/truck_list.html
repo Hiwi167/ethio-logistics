@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>My Trucks | {{ business.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .header {
+            background: #173b53;
+            color: white;
+            padding: 20px 24px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header h1 {
+            font-size: 23px;
+            margin: 0;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: #d2e0e9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #245d78;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .button:hover {
+            background: #173b53;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #245d78;
+            border: 1px solid #245d78;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e6e9ed;
+        }
+
+        th {
+            background: #e8eef3;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .plate-link {
+            color: #245d78;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .plate-link:hover {
+            text-decoration: underline;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #e8eef3;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .mobile-cards {
+            display: none;
+        }
+
+        .truck-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .truck-card h2 {
+            font-size: 18px;
+            margin: 0 0 14px;
+        }
+
+        .truck-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .truck-info span:first-child {
+            color: #607d8b;
+        }
+
+        .truck-info span:last-child {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        
+
+@media (max-width: 650px) {
+    .header {
+        padding: 18px 16px;
+    }
+
+    .container {
+        padding: 16px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .button {
+        display: block;
+        width: 100%;
+        padding: 13px 12px;
+        font-size: 14px;
+        white-space: normal;
+    }
+
+    .table-wrap {
+        display: none;
+    }
+
+    .mobile-cards {
+        display: block;
+        width: 100%;
+    }
+
+    .truck-card {
+        width: 100%;
+        min-width: 0;
+        padding: 16px;
+        overflow: hidden;
+    }
+
+    .truck-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 12px 0;
+    }
+
+    .truck-info span:first-child,
+    .truck-info span:last-child {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .truck-info .status {
+        display: inline-block;
+        width: auto;
+        max-width: 100%;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h1>{{ business.name }}</h1>
+        <p>Fleet Management — My Trucks</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <nav class="actions" aria-label="Truck navigation">
+        <a href="{% url 'dashboard' %}"
+           class="button secondary">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'add_truck' %}"
+           class="button">
+            + Register New Truck
+        </a>
+    </nav>
+
+    <h2>Registered Trucks</h2>
+
+    {% if trucks %}
+
+    <!-- Desktop table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plate Number</th>
+                    <th>Truck Model</th>
+                    <th>Capacity (Tons)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for truck in trucks %}
+                <tr>
+                    <td>
+                        <a class="plate-link"
+                           href="{% url 'truck_detail' truck.id %}">
+                            {{ truck.plate_number }}
+                        </a>
+                    </td>
+                    <td>{{ truck.truck_model }}</td>
+                    <td>{{ truck.capacity_tons }}</td>
+                    <td>
+                        <span class="status">
+                            {{ truck.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="mobile-cards">
+        {% for truck in trucks %}
+        <article class="truck-card">
+
+            <h2>
+                <a class="plate-link"
+                   href="{% url 'truck_detail' truck.id %}">
+                    {{ truck.plate_number }}
+                </a>
+            </h2>
+
+            <div class="truck-info">
+                <span>Truck Model</span>
+                <span>{{ truck.truck_model }}</span>
+            </div>
+
+            <div class="truck-info">
+                <span>Capacity</span>
+                <span>{{ truck.capacity_tons }} tons</span>
+            </div>
+
+            <div class="truck-info">
+                <span>Status</span>
+                <span class="status">
+                    {{ truck.get_status_display }}
+                </span>
+            </div>
+
+        </article>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-message">
+        No trucks registered yet.
+    </div>
+    {% endif %}
+
+</main>
+
+</body>
+</html>

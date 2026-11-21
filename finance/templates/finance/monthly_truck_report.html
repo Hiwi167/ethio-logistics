@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Monthly Truck Financial Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #244b62;
+        }
+
+        .filters, .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        select, input {
+            padding: 10px;
+            margin: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button, .button {
+            display: inline-block;
+            background: #245d78;
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: #f4f7fa;
+            border: 1px solid #e0e6eb;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            color: #526675;
+        }
+
+        .summary-card p {
+            font-size: 21px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #245d78;
+            color: white;
+        }
+
+        tfoot td {
+            background: #e8eef2;
+            font-weight: bold;
+        }
+
+        .profit {
+            color: #167a46;
+            font-weight: bold;
+        }
+
+        .loss {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #526675;
+            line-height: 1.6;
+        }
+
+/* Responsive layout improvements */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    padding: 24px;
+}
+
+.filters,
+.summary {
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.filters form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.filters select,
+.filters input {
+    margin: 0;
+    max-width: 100%;
+    font-size: 16px;
+}
+
+.summary-grid {
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+}
+
+.summary-card {
+    min-width: 0;
+}
+
+.summary-card p {
+    overflow-wrap: anywhere;
+}
+
+.table-wrap {
+    background: white;
+    border-radius: 10px;
+}
+
+.mobile-truck-reports {
+    display: none;
+}
+
+.truck-report-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px #00000010;
+    overflow: hidden;
+}
+
+.truck-report-card h3 {
+    margin: 0 0 12px;
+    color: #245d78;
+    overflow-wrap: anywhere;
+}
+
+.report-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 11px 0;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.report-row .label {
+    font-size: 13px;
+    color: #607d8b;
+}
+
+.report-row .value {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .container {
+        width: 100%;
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 23px;
+        overflow-wrap: anywhere;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    .filters,
+    .summary {
+        padding: 16px;
+    }
+
+    .filters form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filters select,
+    .filters input,
+    .filters button,
+    .filters .button {
+        display: block;
+        width: 100%;
+        margin: 0;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .table-wrap {
+        display: none;
+    }
+
+    .mobile-truck-reports {
+        display: block;
+    }
+
+    .truck-report-card {
+        padding: 16px;
+    }
+
+    .container > .button {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>{{ business.name }} — Monthly Financial Report</h1>
+
+    <a href="{% url 'dashboard' %}" class="button">
+        Back to Dashboard
+    </a>
+
+    <!-- Month and year filters -->
+    <div class="filters">
+        <form method="get">
+            <label for="month">Month:</label>
+
+            <select name="month" id="month">
+                {% for number, name in months %}
+                <option value="{{ number }}"
+                    {% if number == selected_month %}selected{% endif %}>
+                    {{ name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="year">Year:</label>
+
+            <input type="number"
+                   id="year"
+                   name="year"
+                   min="2000"
+                   max="2100"
+                   value="{{ selected_year }}"
+                   required>
+
+            <button type="submit">View Report</button>
+
+                <a
+                   href="{% url 'export_monthly_report' %}?month={{ selected_month }}&year={{ selected_year }}"
+                     class="button"
+                     style="background: #167a46;"
+                 >
+                        Export to Excel
+               </a>
+
+        </form>
+    </div>
+
+    <h2>{{ month_name }} {{ selected_year }}</h2>
+
+    <!-- Business financial summary -->
+    <div class="summary">
+        <h2>Business Financial Summary</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Revenue</h3>
+                <p>{{ totals.revenue|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Payments Received</h3>
+                <p>{{ totals.payments|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Expenses</h3>
+                <p>{{ totals.expenses|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Broker Commission</h3>
+                <p>{{ totals.commission|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Estimated Profit</h3>
+                <p class="{% if totals.estimated_profit < 0 %}loss{% else %}profit{% endif %}">
+                    {{ totals.estimated_profit|floatformat:2 }} ETB
+                </p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Net Cash Flow</h3>
+                <p class="{% if totals.net_cash_flow < 0 %}loss{% else %}profit{% endif %}">
+                    {{ totals.net_cash_flow|floatformat:2 }} ETB
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Expense categories -->
+    <div class="summary">
+        <h2>Monthly Expense Breakdown</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Fuel</h3>
+                <p>{{ totals.fuel|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Driver Allowances</h3>
+                <p>{{ totals.driver|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Road Fees</h3>
+                <p>{{ totals.road|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Maintenance</h3>
+                <p>{{ totals.maintenance|floatformat:2 }} ETB</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Other Expenses</h3>
+                <p>{{ totals.other|floatformat:2 }} ETB</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Financial report by truck -->
+    <h2>Financial Performance by Truck</h2>
+    
+ <!-- Mobile financial report cards -->
+    <div class="mobile-truck-reports">
+
+      {% for item in report %}
+        <article class="truck-report-card">
+
+            <h3>{{ item.truck.plate_number }}</h3>
+
+            <div class="report-row">
+               <span class="label">Completed Trips</span>
+              <span class="value">{{ item.trip_count }}</span>
+            </div>
+
+            <div class="report-row">
+               <span class="label">Revenue</span>
+               <span class="value">
+                {{ item.revenue|floatformat:2 }} ETB
+               </span>
+           </div>
+
+            <div class="report-row">
+               <span class="label">Payments Received</span>
+               <span class="value">
+                {{ item.payments|floatformat:2 }} ETB
+              </span>
+           </div>
+
+            <div class="report-row">
+               <span class="label">Fuel</span>
+               <span class="value">
+                {{ item.fuel|floatformat:2 }} ETB
+               </span>
+           </div>
+
+           <div class="report-row">
+               <span class="label">Driver Allowances</span>
+               <span class="value">
+                {{ item.driver|floatformat:2 }} ETB
+               </span>
+           </div>
+
+           <div class="report-row">
+              <span class="label">Road Fees</span>
+              <span class="value">
+                {{ item.road|floatformat:2 }} ETB
+              </span>
+           </div>
+
+           <div class="report-row">
+                <span class="label">Maintenance</span>
+                <span class="value">
+                {{ item.maintenance|floatformat:2 }} ETB
+               </span>
+           </div>
+
+           <div class="report-row">
+               <span class="label">Other Expenses</span>
+               <span class="value">
+                {{ item.other|floatformat:2 }} ETB
+               </span>
+           </div>
+
+           <div class="report-row">
+               <span class="label">Total Expenses</span>
+               <span class="value">
+                {{ item.expenses|floatformat:2 }} ETB
+               </span>
+           </div>
+
+           <div class="report-row">
+              <span class="label">Broker Commission</span>
+              <span class="value">
+                {{ item.commission|floatformat:2 }} ETB
+              </span>
+           </div>
+
+           <div class="report-row">
+               <span class="label">Estimated Profit</span>
+               <span class="value
+                {% if item.estimated_profit < 0 %}loss{% else %}profit{% endif %}">
+                {{ item.estimated_profit|floatformat:2 }} ETB
+              </span>
+           </div>
+
+           <div class="report-row">
+              <span class="label">Net Cash Flow</span>
+              <span class="value
+                {% if item.net_cash_flow < 0 %}loss{% else %}profit{% endif %}">
+                {{ item.net_cash_flow|floatformat:2 }} ETB
+             </span>
+           </div>
+
+       </article>
+
+       {% empty %}
+        <div class="truck-report-card">
+            No trucks registered.
+        </div>
+        {% endfor %}
+   </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Truck</th>
+                    <th>Trips</th>
+                    <th>Revenue (ETB)</th>
+                    <th>Payments (ETB)</th>
+                    <th>Fuel (ETB)</th>
+                    <th>Driver (ETB)</th>
+                    <th>Road (ETB)</th>
+                    <th>Maintenance (ETB)</th>
+                    <th>Other (ETB)</th>
+                    <th>Total Expenses (ETB)</th>
+                    <th>Commission (ETB)</th>
+                    <th>Estimated Profit (ETB)</th>
+                    <th>Net Cash Flow (ETB)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in report %}
+                <tr>
+                    <td>{{ item.truck.plate_number }}</td>
+                    <td>{{ item.trip_count }}</td>
+                    <td>{{ item.revenue|floatformat:2 }}</td>
+                    <td>{{ item.payments|floatformat:2 }}</td>
+                    <td>{{ item.fuel|floatformat:2 }}</td>
+                    <td>{{ item.driver|floatformat:2 }}</td>
+                    <td>{{ item.road|floatformat:2 }}</td>
+                    <td>{{ item.maintenance|floatformat:2 }}</td>
+                    <td>{{ item.other|floatformat:2 }}</td>
+                    <td>{{ item.expenses|floatformat:2 }}</td>
+                    <td>{{ item.commission|floatformat:2 }}</td>
+
+                    <td class="{% if item.estimated_profit < 0 %}loss{% else %}profit{% endif %}">
+                        {{ item.estimated_profit|floatformat:2 }}
+                    </td>
+
+                    <td class="{% if item.net_cash_flow < 0 %}loss{% else %}profit{% endif %}">
+                        {{ item.net_cash_flow|floatformat:2 }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="13">
+                        No trucks registered.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <td>Total</td>
+                    <td>—</td>
+                    <td>{{ totals.revenue|floatformat:2 }}</td>
+                    <td>{{ totals.payments|floatformat:2 }}</td>
+                    <td>{{ totals.fuel|floatformat:2 }}</td>
+                    <td>{{ totals.driver|floatformat:2 }}</td>
+                    <td>{{ totals.road|floatformat:2 }}</td>
+                    <td>{{ totals.maintenance|floatformat:2 }}</td>
+                    <td>{{ totals.other|floatformat:2 }}</td>
+                    <td>{{ totals.expenses|floatformat:2 }}</td>
+                    <td>{{ totals.commission|floatformat:2 }}</td>
+                    <td>{{ totals.estimated_profit|floatformat:2 }}</td>
+                    <td>{{ totals.net_cash_flow|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <p class="note">
+        Revenue and commission are grouped by completed
+        delivery month. Expenses are grouped by expense date,
+        and customer payments by payment date.
+        Net cash flow is calculated as payments received minus
+        recorded expenses. It assumes recorded expenses are paid.
+        Broker commission is not deducted from cash flow unless
+        its payment is recorded as an expense.
+    </p>
+
+</div>
+</body>
+</html>
